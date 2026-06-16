@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(47, 111, 115, 0.14), transparent 34%),
+                linear-gradient(180deg, #f8fafc 0%, #edf7f5 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .topbar {
+            background: #0f172a;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+        }
+
+        .app-name { font-size: 1.05rem; font-weight: 700; }
+        .user-info { font-size: 0.9rem; opacity: 0.92; }
+
+        .welcome-card {
+            background: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 18px 42px rgba(16, 24, 40, 0.10);
+            margin-bottom: 24px;
+            border: 1px solid #e4e7ec;
+        }
+
+        h2 {
+            color: #0f172a;
+            font-size: 1.65rem;
+            margin-bottom: 8px;
+        }
+
+        p { color: #667085; margin-bottom: 18px; }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0 6px 8px 0;
+        }
+
+        .role-admin { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+        .role-user { background: #ecfdf3; color: #027a48; border: 1px solid #abefc6; }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .nav-card {
+            display: block;
+            text-decoration: none;
+            padding: 22px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 24, 40, 0.1);
+        }
+
+        .title { font-weight: 700; font-size: 1rem; margin-bottom: 5px; }
+        .desc { font-size: 0.85rem; opacity: 0.82; line-height: 1.4; }
+
+        .card-user { background: #ecfdf3; border-color: #abefc6; color: #027a48; }
+        .card-admin { background: #fff7ed; border-color: #fed7aa; color: #9a3412; }
+
+        .logout-section { margin-top: 28px; text-align: right; }
+
+        .btn-logout {
+            display: inline-block;
+            padding: 9px 20px;
+            background: #c2410c;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover { background: #9a3412; }
+
+        @media (max-width: 620px) {
+            .topbar { align-items: flex-start; flex-direction: column; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="topbar">
+        <span class="app-name">Application securisee</span>
+        <span class="user-info">Connecte en tant que : <strong th:text="${username}">utilisateur</strong></span>
+    </header>
+
+    <main class="welcome-card">
+        <h2>Bienvenue, <span th:text="${username}">utilisateur</span></h2>
+        <p>Connexion reussie. Vos roles actifs :</p>
+
+        <span sec:authorize="hasRole('ADMIN')" class="role-badge role-admin">ADMIN</span>
+        <span sec:authorize="hasRole('USER')" class="role-badge role-user">USER</span>
+
+        <div class="nav-grid">
+            <a th:href="@{/user/dashboard}" class="nav-card card-user">
+                <div class="title">Espace utilisateur</div>
+                <div class="desc">Accessible aux roles USER et ADMIN.</div>
+            </a>
+
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="nav-card card-admin">
+                <div class="title">Espace administrateur</div>
+                <div class="desc">Reserve au role ADMIN uniquement.</div>
+            </a>
+        </div>
+    </main>
+
+    <div class="logout-section">
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="btn-logout">Se deconnecter</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
